@@ -535,38 +535,21 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // --- FORMULARIO DE CONTACTO SIMULADO ---
+    // --- FORMULARIO DE CONTACTO: arma el mensaje y lo abre en WhatsApp de Sebastián ---
     const contactForm = document.getElementById('contact-form');
     const toast = document.getElementById('contact-toast');
 
-    if (contactForm && toast) {
+    if (contactForm) {
         contactForm.addEventListener('submit', (e) => {
             e.preventDefault();
-
-            // Deshabilitar botón para evitar envíos múltiples
-            const submitBtn = contactForm.querySelector('button[type="submit"]');
-            const originalBtnText = submitBtn.innerHTML;
-            
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="text-gradient">Enviando...</span>';
-
-            // Simular petición AJAX (1.5 segundos)
-            setTimeout(() => {
-                // Mostrar Toast
+            const nombre = contactForm.querySelector('#name').value.trim();
+            const mensaje = contactForm.querySelector('#message').value.trim();
+            const texto = `Hola Sebastián, soy ${nombre}. ${mensaje}`;
+            window.open(`https://wa.me/528719164677?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+            if (toast) {
                 toast.classList.add('active');
-                
-                // Reiniciar Formulario
-                contactForm.reset();
-                
-                // Habilitar botón de nuevo
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnText;
-
-                // Ocultar Toast tras 4 segundos
-                setTimeout(() => {
-                    toast.classList.remove('active');
-                }, 4000);
-            }, 1500);
+                setTimeout(() => toast.classList.remove('active'), 4000);
+            }
         });
     }
 
