@@ -1,989 +1,499 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <!-- ========== SEO BÁSICO ========== -->
-    <title>sss.solutions | Páginas web, apps y menús digitales para tu negocio · Comarca Lagunera</title>
-    <meta name="description" content="Páginas web, apps y menús digitales con pedidos por WhatsApp para negocios de Torreón, Gómez Palacio, Lerdo y todo México. Paquete completo $4,000 en 2 pagos.">
-    <meta name="keywords" content="páginas web Torreón, menú digital, menú QR, pedidos por WhatsApp, app para negocio, página web Gómez Palacio, página web Lerdo, Comarca Lagunera, sss.solutions">
-    <meta name="author" content="sss.solutions">
-    <meta name="robots" content="index, follow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sss.solutions | Páginas web, menús digitales y apps para tu negocio</title>
+<meta name="description" content="Sebastián Salinas hace páginas web, menús digitales y apps con pedidos a tu WhatsApp para negocios de Torreón, Gómez Palacio, Lerdo y todo México. Paquete completo $4,000 en 2 pagos.">
+<meta name="theme-color" content="#1F33D6">
+<meta property="og:title" content="sss.solutions | Tu negocio, en el celular de tus clientes">
+<meta property="og:description" content="Páginas web, menús digitales y apps con pedidos a tu WhatsApp. Paquete completo $4,000 en 2 pagos.">
+<meta property="og:image" content="https://portafolio-salinas-serrano-sebastia.vercel.app/img/sebastian.webp">
+<link rel="icon" type="image/png" href="img/sss.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/sebastian.webp">
+<style>
+:root {
+  --cobalto: #1F33D6;
+  --cobalto-hondo: #0E1A7A;
+  --papel: #F4F4F0;
+  --negro: #000;
+  --rotulo: #FFE24A;
+  --papel-suave: rgba(244, 244, 240, .74);
+  --negro-suave: rgba(0, 0, 0, .62);
+  --barra-alto: 54px;
+  --dock-alto: 58px;
+  --margen: 22px;
+}
 
-    <!-- ========== FAVICON ========== -->
-    <link rel="icon" type="image/png" href="assets/img/sss_icon_transparent.png">
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-optical-sizing: auto;
+  background: var(--cobalto-hondo);
+  color: var(--papel);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--rotulo); outline-offset: 3px; }
 
-    <!-- ========== CSS ESTILOS ========== -->
-    <link rel="stylesheet" href="assets/css/style.css">
+/* Fondo de escritorio: la foto en azul, desenfocada, detrás del "celular" */
+.fondo-escritorio {
+  position: fixed; inset: 0; z-index: 0;
+  background: var(--cobalto) url("img/sebastian.webp") center / cover;
+  background-blend-mode: multiply;
+  filter: blur(40px) saturate(1.2);
+  transform: scale(1.2);
+  opacity: .55;
+}
 
-    <!-- ========== ICONOS LUCIDE (CDN) ========== -->
-    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+.app {
+  position: relative; z-index: 1;
+  height: 100svh; max-width: 460px; margin: 0 auto;
+  overflow: hidden;
+  background: var(--cobalto);
+  transition: background-color .35s ease;
+}
+@media (min-width: 700px) {
+  .app { height: min(100svh, 900px); top: 50%; transform: translateY(-50%); border-radius: 28px; box-shadow: 0 40px 120px rgba(0, 0, 30, .55); }
+}
+
+/* ---------- Barra de historias (arriba) ---------- */
+.barra {
+  position: absolute; z-index: 5; top: 0; left: 0; right: 0;
+  padding: calc(env(safe-area-inset-top) + 10px) 12px 0;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+  color: var(--papel);
+  transition: color .35s ease;
+}
+.app[data-tema="claro"] .barra { color: var(--negro); }
+.barra button {
+  background: none; border: 0; cursor: pointer;
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 4px 0 8px; text-align: left;
+  font-size: 12px; font-weight: 600; letter-spacing: .01em;
+  opacity: .6;
+}
+.barra button::before {
+  content: ""; display: block; height: 3px; border-radius: 3px;
+  background: currentColor; opacity: .35;
+}
+.barra button[aria-current="true"] { opacity: 1; }
+.barra button[aria-current="true"]::before,
+.barra button.visto::before { opacity: 1; }
+
+/* ---------- Pistas: las 5 pantallas en fila, se pasan de lado ---------- */
+.pistas {
+  display: flex; height: 100%;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.pistas::-webkit-scrollbar { display: none; }
+
+.pantalla {
+  flex: 0 0 100%; height: 100%;
+  scroll-snap-align: start; scroll-snap-stop: always;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + var(--barra-alto) + 18px) var(--margen) calc(env(safe-area-inset-bottom) + var(--dock-alto) + 30px);
+}
+.pantalla.clara { background: var(--papel); color: var(--negro); }
+
+.titulo {
+  font-size: clamp(2.5rem, 12.2vw, 3.6rem);
+  font-stretch: 75%; font-weight: 800;
+  line-height: .92; letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.entrada { font-size: 1rem; line-height: 1.45; max-width: 34ch; }
+.pantalla:not(.clara) .entrada { color: var(--papel-suave); }
+.pantalla.clara .entrada { color: var(--negro-suave); }
+
+/* Un solo movimiento por pantalla: el título entra cuando llegas */
+.pantalla .titulo { transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .6s ease; }
+.pantalla:not(.activa) .titulo { transform: translateY(22px); opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .pantalla .titulo { transition: none; }
+  .pantalla:not(.activa) .titulo { transform: none; opacity: 1; }
+  .app, .barra, .dock { transition: none; }
+}
+
+/* ---------- 1. Inicio ---------- */
+.p-inicio { justify-content: flex-end; }
+.foto-duotono { position: absolute; inset: 0; background: var(--cobalto); }
+.foto-duotono img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%;
+  filter: grayscale(1) contrast(1.2) brightness(1.08);
+  mix-blend-mode: multiply;
+}
+.foto-duotono::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(14, 26, 122, .55) 0%, rgba(14, 26, 122, 0) 22%, rgba(14, 26, 122, 0) 38%, var(--cobalto-hondo) 82%);
+}
+.p-inicio > *:not(.foto-duotono) { position: relative; }
+.firma { font-size: .95rem; font-weight: 600; margin-bottom: 12px; color: var(--papel); }
+.firma img { width: 26px; height: auto; vertical-align: -5px; margin-right: 6px; }
+.p-inicio .titulo { font-size: clamp(2.8rem, 13.6vw, 4rem); }
+.p-inicio .entrada { margin-top: 14px; }
+.desliza {
+  margin-top: 12px; align-self: flex-start;
+  background: none; border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: .9rem; font-weight: 600; color: var(--papel);
+}
+.desliza svg { width: 18px; height: 18px; }
+
+/* ---------- 2. Servicios ---------- */
+.p-servicios .titulo { margin-bottom: 8px; }
+.servicios { list-style: none; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; margin-top: 12px; }
+.servicios li { padding: 16px 0; border-top: 2px solid var(--negro); }
+.servicios li:last-child { border-bottom: 2px solid var(--negro); }
+.servicios h3 { font-size: clamp(1.6rem, 7.6vw, 2.1rem); font-stretch: 75%; font-weight: 800; line-height: 1; color: var(--cobalto); }
+.servicios p { font-size: 1rem; line-height: 1.35; margin-top: 5px; }
+.mas-grande { margin-top: 16px; font-size: .92rem; line-height: 1.4; color: var(--negro-suave); }
+
+/* ---------- 3. Clientes ---------- */
+.p-clientes { gap: 14px; }
+.cabeza-clientes { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.ver-demos {
+  flex-shrink: 0; background: none; border: 0; cursor: pointer;
+  font-size: .85rem; font-weight: 600; color: var(--papel);
+  text-decoration: underline; text-underline-offset: 3px; padding: 4px 0;
+}
+.mosaico {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 14px 12px; padding: 4px 4px 0;
+}
+/* Cada cliente es una foto impresa pegada al tablero: marco de papel, pie con el nombre */
+.cliente {
+  --giro: -2.2deg;
+  position: relative; min-height: 0; border: 0; cursor: pointer; text-align: left;
+  display: flex; flex-direction: column;
+  padding: 6px 6px 0; border-radius: 4px;
+  background: var(--papel); color: var(--negro);
+  box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 10px 22px rgba(0, 0, 40, .45);
+  transform: rotate(var(--giro));
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1);
+}
+.cliente:nth-child(2) { --giro: 1.8deg; }
+.cliente:nth-child(3) { --giro: 1.4deg; }
+.cliente:nth-child(4) { --giro: -1.6deg; }
+.cliente:nth-child(5) { --giro: -2.4deg; }
+.cliente:nth-child(6) { --giro: 2deg; }
+.cliente:active { transform: rotate(0deg) scale(.97); }
+@media (hover: hover) { .cliente:hover { transform: rotate(0deg) translateY(-3px); } }
+/* Cinta amarilla que "pega" la foto */
+.cliente::before {
+  content: ""; position: absolute; z-index: 2; top: -7px; left: 50%;
+  width: 38%; height: 14px; transform: translateX(-50%) rotate(calc(var(--giro) * -1.6));
+  background: rgba(255, 226, 74, .82);
+}
+.cliente .foto { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--cobalto-hondo); border-radius: 2px; }
+.cliente img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cliente.contener .foto { background: #fff; }
+.cliente.contener img { object-fit: contain; padding: 10px; }
+.cliente .pie { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; padding: 7px 2px 8px; }
+.cliente b { display: block; font-size: clamp(1rem, 4.6vw, 1.2rem); font-stretch: 75%; font-weight: 800; line-height: .95; }
+.cliente small { display: block; font-size: .74rem; font-weight: 500; color: var(--negro-suave); margin-top: 2px; }
+.cliente .abrir {
+  flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--cobalto); color: var(--papel);
+}
+.cliente .abrir svg { width: 13px; height: 13px; }
+@media (prefers-reduced-motion: reduce) { .cliente { transition: none; } }
+
+/* ---------- 4. Precio (lo memorable) ---------- */
+.p-precio .que { font-size: 1.05rem; font-weight: 700; }
+.cifra {
+  font-size: min(43vw, 12.5rem);
+  font-stretch: 75%; font-weight: 800;
+  line-height: .82; letter-spacing: -.035em;
+  color: var(--cobalto);
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 14px -0.04em;
+}
+.incluye { font-size: 1rem; line-height: 1.4; color: var(--negro-suave); max-width: 34ch; }
+.p-precio { justify-content: center; }
+.pagos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 26px; }
+.pagos div { border-top: 6px solid var(--cobalto); padding-top: 10px; }
+.pagos strong { display: block; font-size: clamp(1.9rem, 9vw, 2.4rem); font-stretch: 75%; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.pagos span { display: block; font-size: .92rem; line-height: 1.3; margin-top: 4px; color: var(--negro-suave); }
+.letra-chica { margin-top: 16px; font-size: .92rem; line-height: 1.4; }
+.letra-chica b { font-weight: 700; }
+
+/* ---------- 5. Contacto ---------- */
+.p-contacto { gap: 14px; padding-bottom: calc(env(safe-area-inset-bottom) + 22px); }
+.formulario { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.formulario label { font-size: .85rem; font-weight: 600; color: var(--papel-suave); }
+.formulario input, .formulario textarea {
+  width: 100%; border: 0; border-radius: 12px;
+  background: rgba(255, 255, 255, .12); color: var(--papel);
+  padding: 12px 14px; font-size: 1rem;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .22);
+}
+.formulario textarea { resize: none; height: 78px; }
+.formulario ::placeholder { color: rgba(244, 244, 240, .5); }
+.formulario input:focus, .formulario textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--rotulo); }
+.datos { list-style: none; margin-top: auto; display: grid; gap: 10px; font-size: .95rem; line-height: 1.35; }
+.datos a { font-weight: 700; text-decoration: none; }
+.datos span { color: var(--papel-suave); }
+
+/* ---------- Botón de WhatsApp (amarillo rótulo: solo aquí) ---------- */
+.btn-wa, .dock {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: var(--dock-alto); border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--rotulo); color: var(--negro);
+  font-size: 1.05rem; font-weight: 800; text-decoration: none;
+}
+.btn-wa svg, .dock svg { width: 22px; height: 22px; }
+.btn-wa:active, .dock:active { transform: scale(.98); }
+.dock {
+  position: absolute; z-index: 6;
+  left: var(--margen); right: var(--margen);
+  bottom: calc(env(safe-area-inset-bottom) + 18px);
+  box-shadow: 0 10px 30px rgba(0, 0, 40, .35);
+  transition: transform .35s ease, opacity .35s ease;
+}
+.app[data-pantalla="4"] .dock { transform: translateY(140%); opacity: 0; pointer-events: none; }
+
+/* ---------- Hoja de detalle (cliente / demos) ---------- */
+dialog.hoja {
+  margin: auto auto 0; width: 100%; max-width: 460px; max-height: 88svh;
+  border: 0; border-radius: 24px 24px 0 0; padding: 0;
+  background: var(--papel); color: var(--negro);
+  overflow: hidden;
+}
+dialog.hoja::backdrop { background: rgba(0, 0, 30, .55); }
+dialog.hoja[open] { animation: subir .32s cubic-bezier(.2, .8, .2, 1); }
+@keyframes subir { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { dialog.hoja[open] { animation: none; } }
+.hoja-foto { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--cobalto); }
+.hoja-foto.contener { object-fit: contain; padding: 18px; }
+.hoja-cuerpo { padding: 18px var(--margen) calc(env(safe-area-inset-bottom) + 22px); display: grid; gap: 10px; }
+.hoja-giro { font-size: .9rem; font-weight: 600; color: var(--cobalto); }
+.hoja-nombre { font-size: 2.2rem; font-stretch: 75%; font-weight: 800; line-height: .95; }
+.hoja-desc { font-size: 1rem; line-height: 1.45; color: var(--negro-suave); }
+.hoja-acciones { display: flex; gap: 10px; margin-top: 6px; }
+.btn-linea {
+  flex: 1; height: 52px; border-radius: 999px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--negro); color: var(--papel); border: 0;
+  font-size: 1rem; font-weight: 700; text-decoration: none;
+}
+.btn-cerrar {
+  height: 52px; padding: 0 20px; border-radius: 999px; cursor: pointer;
+  background: none; border: 2px solid var(--negro); font-weight: 700;
+}
+.demos { list-style: none; display: grid; gap: 10px; }
+.demos a { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; text-decoration: none; }
+.demos img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: var(--cobalto); }
+.demos b { display: block; font-size: 1.05rem; }
+.demos span { font-size: .88rem; color: var(--negro-suave); }
+
+/* Pantallas bajitas (iPhone SE y similares) */
+@media (max-height: 700px) {
+  :root { --barra-alto: 46px; --dock-alto: 52px; }
+  .titulo { font-size: clamp(2.1rem, 10.5vw, 2.8rem); }
+  .p-inicio .titulo { font-size: clamp(2.3rem, 11.5vw, 3rem); }
+  .entrada, .servicios p, .incluye { font-size: .92rem; }
+  .servicios li { padding: 10px 0; }
+  .servicios h3 { font-size: 1.5rem; }
+  .cifra { font-size: min(38vw, 7.5rem); }
+  .mas-grande, .letra-chica { font-size: .85rem; margin-top: 10px; }
+  .formulario textarea { height: 58px; }
+  .datos { gap: 6px; font-size: .88rem; }
+  .p-contacto { gap: 10px; }
+}
+</style>
 </head>
-<body id="hero-body">
+<body>
+<div class="fondo-escritorio" aria-hidden="true"></div>
 
-    <!-- Blobs de Fondo Animados -->
-    <div class="bg-blobs">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-        <div class="blob blob-3"></div>
+<div class="app" data-pantalla="0" data-tema="oscuro">
+  <nav class="barra" aria-label="Secciones">
+    <button type="button" data-ir="0" aria-current="true">Inicio</button>
+    <button type="button" data-ir="1">Servicios</button>
+    <button type="button" data-ir="2">Clientes</button>
+    <button type="button" data-ir="3">Precio</button>
+    <button type="button" data-ir="4">Contacto</button>
+  </nav>
+
+  <main class="pistas" id="pistas">
+    <!-- 1. Inicio -->
+    <section class="pantalla p-inicio activa" data-tema="oscuro" aria-label="Inicio">
+      <div class="foto-duotono" aria-hidden="true"><img src="img/sebastian.webp" alt=""></div>
+      <p class="firma"><img src="img/sss.png" alt="">Soy Sebastián Salinas, de sss.solutions</p>
+      <h1 class="titulo">Tu negocio, en el celular de tus clientes.</h1>
+      <p class="entrada">Páginas web, menús digitales y apps con pedidos a tu WhatsApp. En persona en Torreón, Gómez Palacio y Lerdo, y por videollamada en todo México.</p>
+      <button type="button" class="desliza" data-ir="1">
+        Desliza para conocernos
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </section>
+
+    <!-- 2. Servicios -->
+    <section class="pantalla p-servicios clara" data-tema="claro" aria-label="Servicios">
+      <h2 class="titulo">Esto hacemos por tu negocio.</h2>
+      <ul class="servicios">
+        <li><h3>Página web</h3><p>Que te encuentren en Google y te escriban con un toque.</p></li>
+        <li><h3>Menú o catálogo digital</h3><p>Tus clientes eligen con fotos y precios, y el pedido te llega completo a tu WhatsApp.</p></li>
+        <li><h3>App de citas</h3><p>Tus clientes agendan solos y les llega recordatorio.</p></li>
+      </ul>
+      <p class="mas-grande">¿Algo más grande? Tienda en línea, asistente que contesta tu WhatsApp o un sistema a tu medida: lo platicamos y te cotizamos.</p>
+    </section>
+
+    <!-- 3. Clientes -->
+    <section class="pantalla p-clientes" data-tema="oscuro" aria-label="Clientes">
+      <div class="cabeza-clientes">
+        <h2 class="titulo">Ya trabajan con esto.</h2>
+        <button type="button" class="ver-demos" id="ver-demos">Ver demos</button>
+      </div>
+      <div class="mosaico">
+        <button type="button" class="cliente" data-cliente="barberia"><span class="foto"><img src="img/barberia.webp" alt="" loading="lazy"></span><span class="pie"><span><b>Barbería Vázquez</b><small>Lerdo</small></span><span class="abrir" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span></button>
+        <button type="button" class="cliente" data-cliente="compadres"><span class="foto"><img src="img/compadres.webp" alt="" loading="lazy"></span><span class="pie"><span><b>Los Compadres</b><small>Taquería</small></span><span class="abrir" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span></button>
+        <button type="button" class="cliente" data-cliente="milea"><span class="foto"><img src="img/milea.webp" alt="" loading="lazy"></span><span class="pie"><span><b>Milea Studio</b><small>Papelería</small></span><span class="abrir" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span></button>
+        <button type="button" class="cliente" data-cliente="kbhuates"><span class="foto"><img src="img/kbhuates.webp" alt="" loading="lazy"></span><span class="pie"><span><b>KB Huates</b><small>Botanas</small></span><span class="abrir" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span></button>
+        <button type="button" class="cliente" data-cliente="copa"><span class="foto"><img src="img/copa.webp" alt="" loading="lazy" style="object-position:50% 30%"></span><span class="pie"><span><b>Copa Zona Laguna</b><small>Torneo</small></span><span class="abrir" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span></button>
+        <button type="button" class="cliente contener" data-cliente="epad"><span class="foto"><img src="img/epad.webp" alt="" loading="lazy"></span><span class="pie"><span><b>EPAD</b><small>Educación</small></span><span class="abrir" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span></button>
+      </div>
+    </section>
+
+    <!-- 4. Precio -->
+    <section class="pantalla p-precio clara" data-tema="claro" aria-label="Precio">
+      <p class="que">Paquete completo</p>
+      <p class="cifra" aria-label="4,000 pesos">$4,000</p>
+      <p class="incluye">Página web, app y menú o catálogo con pedidos a tu WhatsApp. Diseñado a tu medida, con soporte después de entregarlo.</p>
+      <div class="pagos">
+        <div><strong>$2,000</strong><span>para arrancar</span></div>
+        <div><strong>$2,000</strong><span>cuando ya lo tienes funcionando</span></div>
+      </div>
+      <p class="letra-chica"><b>Ves y apruebas el diseño antes de programar.</b> ¿Prefieres pagos más chicos? Pregunta por el plan en 3 pagos.</p>
+    </section>
+
+    <!-- 5. Contacto -->
+    <section class="pantalla p-contacto" data-tema="oscuro" aria-label="Contacto">
+      <h2 class="titulo">Platiquemos de tu negocio.</h2>
+      <form class="formulario" id="formulario">
+        <label for="nombre">Tu nombre y tu negocio</label>
+        <input id="nombre" name="nombre" required autocomplete="name" placeholder="Ana, Taquería La Esquina">
+        <label for="mensaje">¿Qué necesitas?</label>
+        <textarea id="mensaje" name="mensaje" required placeholder="Un menú digital con pedidos por WhatsApp"></textarea>
+        <button type="submit" class="btn-wa">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>
+          Enviar por WhatsApp
+        </button>
+      </form>
+      <ul class="datos">
+        <li><a href="https://wa.me/528719164677" target="_blank" rel="noopener">871 916 4677</a> <span>WhatsApp de Sebastián</span></li>
+        <li><a href="https://wa.me/528718321968" target="_blank" rel="noopener">871 832 1968</a> <span>Asistente de ventas. Si te escribimos desde aquí, somos nosotros.</span></li>
+        <li><a href="https://www.instagram.com/ssss.olutions" target="_blank" rel="noopener">@ssss.olutions</a> <span>Instagram con fotos y videos de los proyectos</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <a class="dock" href="https://wa.me/528719164677?text=Hola%20Sebasti%C3%A1n%2C%20vi%20tu%20p%C3%A1gina%20y%20quiero%20informes" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>
+    Escríbeme por WhatsApp
+  </a>
+
+  <dialog class="hoja" id="hoja">
+    <img class="hoja-foto" id="hoja-foto" src="" alt="">
+    <div class="hoja-cuerpo">
+      <p class="hoja-giro" id="hoja-giro"></p>
+      <h3 class="hoja-nombre" id="hoja-nombre"></h3>
+      <p class="hoja-desc" id="hoja-desc"></p>
+      <div class="hoja-acciones">
+        <a class="btn-linea" id="hoja-abrir" href="#" target="_blank" rel="noopener">Abrir su página</a>
+        <button type="button" class="btn-cerrar" data-cerrar>Cerrar</button>
+      </div>
     </div>
+  </dialog>
 
-    <!-- Cursor Personalizado -->
-    <div class="custom-cursor"></div>
-    <div class="custom-cursor-ring"></div>
-
-    <!-- ========== HEADER / NAVEGACIÓN ========== -->
-    <header class="header">
-        <div class="nav-container">
-            <a href="#hero-body" class="logo brand-logo-wrap">
-                <img src="assets/img/sss_icon_transparent.png" alt="sss.solutions logo" class="brand-logo-img">
-                <span class="brand-name">sss.<span>solutions</span></span>
-            </a>
-            
-            <nav class="nav-menu" id="nav-menu">
-                <a href="#hero-body" class="nav-link active">Inicio</a>
-                <a href="#servicios" class="nav-link">Servicios</a>
-                <a href="#precios" class="nav-link">Precios</a>
-                <a href="#proyectos" class="nav-link">Clientes</a>
-                <a href="#metodologia" class="nav-link">Cómo trabajamos</a>
-                <a href="#contacto" class="nav-link">Contacto</a>
-            </nav>
-
-            <div class="nav-controls">
-                <!-- Toggle Tema Claro/Oscuro (Botón de Noche) -->
-                <button class="theme-toggle" id="theme-toggle" aria-label="Cambiar tema">
-                    <i data-lucide="sun" class="sun-icon"></i>
-                    <i data-lucide="moon" class="moon-icon"></i>
-                </button>
-
-                <!-- Toggle Menú Móvil -->
-                <button class="nav-toggle" id="menu-toggle" aria-label="Abrir menú">
-                    <i data-lucide="menu"></i>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- SVG Threshold Filter para Morph Text (Gooey Transition Vengeance UI) -->
-    <svg aria-hidden="true" focusable="false" class="morph-svg-filter" style="position: absolute; width: 0; height: 0; pointer-events: none;">
-        <defs>
-            <filter id="morph-threshold">
-                <feColorMatrix
-                    in="SourceGraphic"
-                    type="matrix"
-                    values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -9"
-                    result="goo"
-                />
-                <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-            </filter>
-        </defs>
-    </svg>
-
-    <!-- ========== HERO SECTION ========== -->
-    <section class="hero" id="hero">
-        <div class="hero-bg">
-            <div class="hero-glow-1"></div>
-            <div class="hero-glow-2"></div>
-            <div class="hero-grid"></div>
-            <!-- Canvas Aceternity Wavy Background -->
-            <canvas id="hero-canvas" class="hero-canvas"></canvas>
-        </div>
-
-        <div class="hero-container">
-            <div class="hero-content">
-                <div class="hero-tag">
-                    <div class="dot"></div>
-                    <span class="text-gradient">Páginas web, apps y menús digitales &middot; Comarca Lagunera</span>
-                </div>
-                <!-- Morph Text (Vengeance UI Component) -->
-                <div class="morph-text-root">
-                    <h1 class="morph-lead-title">Hacemos tu</h1>
-                    <div class="morph-text-container" id="morph-text-container">
-                        <div class="morph-word-rotator" id="morph-word-rotator">
-                            <span class="morph-word">PÁGINA WEB</span>
-                            <span class="morph-word">MENÚ DIGITAL</span>
-                            <span class="morph-word">APP DE CITAS</span>
-                            <span class="morph-word">CATÁLOGO</span>
-                        </div>
-                    </div>
-                    <p class="morph-subtext">&bull; MÁS CLIENTES &bull; MENOS LLAMADAS &bull; PEDIDOS EN ORDEN</p>
-                </div>
-                <div class="hero-subtitle-brand">
-                    <span class="text-gradient font-bold">sss.solutions</span> &bull; <span class="location-tag"><i data-lucide="map-pin"></i> Torreón, Gómez Palacio y Lerdo</span>
-                </div>
-                <p>Tus clientes te encuentran en Google, ven tu menú o catálogo desde el celular y te piden directo por WhatsApp. Te lo dejamos funcionando, a la medida de tu negocio. En persona en La Laguna y por videollamada en todo México.</p>
-
-                <div class="hero-actions">
-                    <a href="#precios" class="btn btn-primary">
-                        Ver precios
-                        <i data-lucide="arrow-right"></i>
-                    </a>
-                    <a href="https://wa.me/528719164677?text=Hola%20Sebasti%C3%A1n%2C%20vi%20tu%20p%C3%A1gina%20y%20quiero%20informes" target="_blank" rel="noopener" class="btn btn-secondary">
-                        Escríbeme por WhatsApp
-                        <i data-lucide="message-circle"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- ========== 3D WIREFRAME SPHERE LOADER / VISUAL COMPONENT ========== -->
-            <div class="hero-sphere-visual">
-                <div class="sphere-wrapper">
-                    <div class="sphere" aria-hidden="true">
-                        <!-- 36 Meridians -->
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <div class="meridian"></div>
-                        <!-- 12 Latitudes -->
-                        <div class="latitude"></div>
-                        <div class="latitude"></div>
-                        <div class="latitude"></div>
-                        <div class="latitude"></div>
-                        <div class="latitude"></div>
-                        <div class="latitude"></div>
-                        <div class="latitude"></div>
-                        <div class="latitude"></div>
-                        <div class="latitude"></div>
-                        <div class="latitude"></div>
-                        <div class="latitude"></div>
-                        <div class="latitude"></div>
-                        <!-- 2 Axes -->
-                        <div class="axis"></div>
-                        <div class="axis"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========== SERVICIOS (QUÉ HACEMOS) ========== -->
-    <section class="services" id="servicios">
-        <div class="services-container">
-            <div class="section-header">
-                <div class="badge">Qué hacemos</div>
-                <h2>Lo que tu negocio necesita para vender en línea</h2>
-                <p>Sin tecnicismos: te decimos qué hace cada cosa por tu negocio.</p>
-            </div>
-
-            <div class="services-grid">
-                <div class="service-card glass-panel">
-                    <div class="service-icon-box">
-                        <i data-lucide="globe"></i>
-                    </div>
-                    <h3>Página web</h3>
-                    <p>Tu negocio aparece en Google con fotos, horario, ubicación y un botón para escribirte. Se ve bien en el celular, que es donde te buscan.</p>
-                    <ul class="service-features-list">
-                        <li><i data-lucide="check-circle-2"></i> Te encuentran cuando buscan tu giro</li>
-                        <li><i data-lucide="check-circle-2"></i> Botón directo a tu WhatsApp</li>
-                        <li><i data-lucide="check-circle-2"></i> Cómo llegar con un toque</li>
-                    </ul>
-                </div>
-
-                <div class="service-card glass-panel">
-                    <div class="service-icon-box">
-                        <i data-lucide="utensils"></i>
-                    </div>
-                    <h3>Menú o catálogo digital</h3>
-                    <p>Tus clientes ven lo que vendes con fotos y precios, arman su pedido y te llega completo a tu WhatsApp. Ideal con un QR en la mesa o en el mostrador.</p>
-                    <ul class="service-features-list">
-                        <li><i data-lucide="check-circle-2"></i> Pedidos completos, sin malentendidos</li>
-                        <li><i data-lucide="check-circle-2"></i> Cambias precios cuando quieras</li>
-                        <li><i data-lucide="check-circle-2"></i> QR para mesas, mostrador o redes</li>
-                    </ul>
-                </div>
-
-                <div class="service-card glass-panel">
-                    <div class="service-icon-box">
-                        <i data-lucide="smartphone"></i>
-                    </div>
-                    <h3>App para tus clientes</h3>
-                    <p>Se instala en el celular de tu cliente sin pasar por la tienda de apps. Agenda citas solo, le llegan recordatorios y puede juntar sellos de fidelidad.</p>
-                    <ul class="service-features-list">
-                        <li><i data-lucide="check-circle-2"></i> Citas sin estar contestando mensajes</li>
-                        <li><i data-lucide="check-circle-2"></i> Recordatorios para que no falten</li>
-                        <li><i data-lucide="check-circle-2"></i> Tarjeta de lealtad digital</li>
-                    </ul>
-                </div>
-
-                <div class="service-card glass-panel">
-                    <div class="service-icon-box">
-                        <i data-lucide="settings"></i>
-                    </div>
-                    <h3>Sistemas a la medida</h3>
-                    <p>Si tu negocio necesita algo más (tienda con pagos en línea, registros, inventario o un asistente que conteste tu WhatsApp), lo platicamos y te cotizamos.</p>
-                    <ul class="service-features-list">
-                        <li><i data-lucide="check-circle-2"></i> Tienda en línea con pagos con tarjeta</li>
-                        <li><i data-lucide="check-circle-2"></i> Asistente que contesta y agenda solo</li>
-                        <li><i data-lucide="check-circle-2"></i> Registros e inventario en la nube</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========== PRECIOS ========== -->
-    <section class="services precios" id="precios">
-        <div class="services-container">
-            <div class="section-header">
-                <div class="badge">Precios</div>
-                <h2>Un precio claro, sin sorpresas</h2>
-                <p>Lo que necesita la mayoría de los negocios, en un solo paquete.</p>
-            </div>
-
-            <div class="precio-card glass-panel">
-                <div class="precio-top">
-                    <span class="precio-nombre">Paquete completo</span>
-                    <div class="precio-monto">$4,000 <small>MXN</small></div>
-                    <p class="precio-nota">Todo incluido, en 2 pagos.</p>
-                </div>
-                <ul class="service-features-list precio-lista">
-                    <li><i data-lucide="check-circle-2"></i> Página web adaptada al celular</li>
-                    <li><i data-lucide="check-circle-2"></i> App que tus clientes instalan en su celular</li>
-                    <li><i data-lucide="check-circle-2"></i> Menú o catálogo digital con pedidos a tu WhatsApp</li>
-                    <li><i data-lucide="check-circle-2"></i> Diseño a la medida de tu negocio, no plantillas</li>
-                    <li><i data-lucide="check-circle-2"></i> Soporte después de entregarlo</li>
-                </ul>
-                <div class="precio-pagos">
-                    <div><strong>$2,000</strong><span>para arrancar</span></div>
-                    <div><strong>$2,000</strong><span>cuando te lo entregamos funcionando</span></div>
-                </div>
-                <p class="precio-garantia"><i data-lucide="shield-check"></i> <span>Antes de programar, ves y apruebas el diseño. ¿Prefieres pagos más chicos? Pregúntanos por el plan en 3 pagos.</span></p>
-                <a href="https://wa.me/528719164677?text=Hola%20Sebasti%C3%A1n%2C%20me%20interesa%20el%20paquete%20completo" target="_blank" rel="noopener" class="btn btn-primary">
-                    Quiero el paquete
-                    <i data-lucide="arrow-right"></i>
-                </a>
-            </div>
-            <p class="precio-extra">Tienda en línea, asistente de WhatsApp y sistemas a la medida se cotizan aparte según lo que necesites.</p>
-        </div>
-    </section>
-
-    <!-- ========== CÓMO TRABAJAMOS ========== -->
-    <section class="process-section" id="metodologia">
-        <div class="process-container">
-            <div class="section-header">
-                <div class="badge">Cómo trabajamos</div>
-                <h2>De la plática a tu página funcionando</h2>
-                <p>Sabes en qué va tu proyecto en cada paso.</p>
-            </div>
-
-            <div class="process-grid">
-                <div class="process-step-card glass-panel">
-                    <div class="process-step-num">01</div>
-                    <h3>Platicamos</h3>
-                    <p>En tu negocio o por videollamada. Nos cuentas qué vendes, a quién y qué te quita más tiempo.</p>
-                </div>
-
-                <div class="process-step-card glass-panel">
-                    <div class="process-step-num">02</div>
-                    <h3>Ves el diseño</h3>
-                    <p>Te mostramos cómo se va a ver antes de programar. Si algo no te gusta, se cambia.</p>
-                </div>
-
-                <div class="process-step-card glass-panel">
-                    <div class="process-step-num">03</div>
-                    <h3>Lo construimos</h3>
-                    <p>Cargamos tu menú, fotos y datos, y te enseñamos avances para que opines.</p>
-                </div>
-
-                <div class="process-step-card glass-panel">
-                    <div class="process-step-num">04</div>
-                    <h3>Lo usas desde el día uno</h3>
-                    <p>Te lo entregamos funcionando, te enseñamos a usarlo y seguimos contigo si necesitas cambios.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========== CLIENTES (PROYECTOS ENTREGADOS) ========== -->
-    <section class="projects" id="proyectos">
-        <div class="section-header">
-            <div class="badge">Clientes reales</div>
-            <h2>Negocios que ya trabajan con lo que hicimos</h2>
-            <p>Proyectos entregados y funcionando. Ábrelos y pruébalos tú mismo desde tu celular.</p>
-        </div>
-
-        <div class="projects-grid">
-
-            <div class="project-card" data-category="clientes">
-                <div class="top-section">
-                    <img src="assets/img/barberia_principal.jpg" alt="BARBERÍA VÁZQUEZ" class="banner-img" loading="lazy">
-                    <div class="banner-overlay"></div>
-                    <div class="border"></div>
-                    <div class="icons">
-                        <div class="logo">
-                            <span class="notch-pill">BARBERÍA</span>
-                        </div>
-                        <div class="social-media">
-                            <button class="notch-btn open-modal-btn" data-project="barberia" title="Ver detalles" aria-label="Ver detalles">
-                                <i data-lucide="eye"></i>
-                            </button>
-                            <a href="https://barberia-vazquez.vercel.app/" target="_blank" rel="noopener" class="notch-btn" title="Abrir en vivo" aria-label="Abrir enlace">
-                                <i data-lucide="external-link"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="bottom-section">
-                    <span class="title">BARBERÍA VÁZQUEZ</span>
-                    <p class="project-desc">Sus clientes agendan su corte desde el celular y compran tarjetas de regalo en línea.</p>
-                    <div class="row row1">
-                        <div class="item">
-                            <span class="big-text">Citas</span>
-                            <span class="regular-text">EN LÍNEA</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Lerdo</span>
-                            <span class="regular-text">DURANGO</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Cliente</span>
-                            <span class="regular-text">REAL</span>
-                        </div>
-                    </div>
-                    <button class="btn btn-secondary open-modal-btn card-cta-btn" data-project="barberia">
-                        Ver proyecto
-                        <i data-lucide="arrow-up-right"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="project-card" data-category="clientes">
-                <div class="top-section">
-                    <img src="assets/img/compadres_1.jpeg" alt="LOS COMPADRES" class="banner-img" loading="lazy">
-                    <div class="banner-overlay"></div>
-                    <div class="border"></div>
-                    <div class="icons">
-                        <div class="logo">
-                            <span class="notch-pill">RESTAURANTE</span>
-                        </div>
-                        <div class="social-media">
-                            <button class="notch-btn open-modal-btn" data-project="compadres" title="Ver detalles" aria-label="Ver detalles">
-                                <i data-lucide="eye"></i>
-                            </button>
-                            <a href="https://st24030217-maker.github.io/MENU-COMPADRES/" target="_blank" rel="noopener" class="notch-btn" title="Abrir en vivo" aria-label="Abrir enlace">
-                                <i data-lucide="external-link"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="bottom-section">
-                    <span class="title">LOS COMPADRES</span>
-                    <p class="project-desc">Menú digital con fotos y video de sus tacos, para pedir rápido desde la mesa.</p>
-                    <div class="row row1">
-                        <div class="item">
-                            <span class="big-text">Menú</span>
-                            <span class="regular-text">DIGITAL</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Fotos</span>
-                            <span class="regular-text">Y VIDEO</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Cliente</span>
-                            <span class="regular-text">REAL</span>
-                        </div>
-                    </div>
-                    <button class="btn btn-secondary open-modal-btn card-cta-btn" data-project="compadres">
-                        Ver proyecto
-                        <i data-lucide="arrow-up-right"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="project-card" data-category="clientes">
-                <div class="top-section">
-                    <img src="assets/img/kbhuates.png" alt="KB HUATES" class="banner-img" style="background-color: #0a0a0a; padding: 18px;" loading="lazy">
-                    <div class="banner-overlay"></div>
-                    <div class="border"></div>
-                    <div class="icons">
-                        <div class="logo">
-                            <span class="notch-pill">PEDIDOS</span>
-                        </div>
-                        <div class="social-media">
-                            <button class="notch-btn open-modal-btn" data-project="kbhuates" title="Ver detalles" aria-label="Ver detalles">
-                                <i data-lucide="eye"></i>
-                            </button>
-                            <a href="https://la-dupla-ttak.vercel.app/" target="_blank" rel="noopener" class="notch-btn" title="Abrir en vivo" aria-label="Abrir enlace">
-                                <i data-lucide="external-link"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="bottom-section">
-                    <span class="title">KB HUATES</span>
-                    <p class="project-desc">Sus clientes arman su pedido de botanas y le llega completo a su WhatsApp.</p>
-                    <div class="row row1">
-                        <div class="item">
-                            <span class="big-text">Pedidos</span>
-                            <span class="regular-text">A WHATSAPP</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Carrito</span>
-                            <span class="regular-text">EN LÍNEA</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Cliente</span>
-                            <span class="regular-text">REAL</span>
-                        </div>
-                    </div>
-                    <button class="btn btn-secondary open-modal-btn card-cta-btn" data-project="kbhuates">
-                        Ver proyecto
-                        <i data-lucide="arrow-up-right"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="project-card" data-category="clientes">
-                <div class="top-section">
-                    <img src="assets/img/copa_poster.png" alt="COPA ZONA LAGUNA" class="banner-img" loading="lazy">
-                    <div class="banner-overlay"></div>
-                    <div class="border"></div>
-                    <div class="icons">
-                        <div class="logo">
-                            <span class="notch-pill">TORNEO</span>
-                        </div>
-                        <div class="social-media">
-                            <button class="notch-btn open-modal-btn" data-project="copa" title="Ver detalles" aria-label="Ver detalles">
-                                <i data-lucide="eye"></i>
-                            </button>
-                            <a href="https://st24030217-maker.github.io/3ERA-COPA-ZONA-LAGUNA/" target="_blank" rel="noopener" class="notch-btn" title="Abrir en vivo" aria-label="Abrir enlace">
-                                <i data-lucide="external-link"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="bottom-section">
-                    <span class="title">COPA ZONA LAGUNA</span>
-                    <p class="project-desc">Registro de equipos y jugadores del torneo, con panel para el organizador.</p>
-                    <div class="row row1">
-                        <div class="item">
-                            <span class="big-text">Registro</span>
-                            <span class="regular-text">EN LÍNEA</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Panel</span>
-                            <span class="regular-text">ORGANIZADOR</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Cliente</span>
-                            <span class="regular-text">REAL</span>
-                        </div>
-                    </div>
-                    <button class="btn btn-secondary open-modal-btn card-cta-btn" data-project="copa">
-                        Ver proyecto
-                        <i data-lucide="arrow-up-right"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="project-card" data-category="clientes">
-                <div class="top-section">
-                    <img src="assets/img/epad.jpeg" alt="EPAD USICAMM" class="banner-img" loading="lazy">
-                    <div class="banner-overlay"></div>
-                    <div class="border"></div>
-                    <div class="icons">
-                        <div class="logo">
-                            <span class="notch-pill">EDUCACIÓN</span>
-                        </div>
-                        <div class="social-media">
-                            <button class="notch-btn open-modal-btn" data-project="epad" title="Ver detalles" aria-label="Ver detalles">
-                                <i data-lucide="eye"></i>
-                            </button>
-                            <a href="https://epad-ofical.vercel.app/" target="_blank" rel="noopener" class="notch-btn" title="Abrir en vivo" aria-label="Abrir enlace">
-                                <i data-lucide="external-link"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="bottom-section">
-                    <span class="title">EPAD USICAMM</span>
-                    <p class="project-desc">Página para maestros de todo México que se preparan para la USICAMM. Aparece en Google.</p>
-                    <div class="row row1">
-                        <div class="item">
-                            <span class="big-text">Google</span>
-                            <span class="regular-text">VISIBLE</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Todo</span>
-                            <span class="regular-text">MÉXICO</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Cliente</span>
-                            <span class="regular-text">REAL</span>
-                        </div>
-                    </div>
-                    <button class="btn btn-secondary open-modal-btn card-cta-btn" data-project="epad">
-                        Ver proyecto
-                        <i data-lucide="arrow-up-right"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="project-card" data-category="clientes">
-                <div class="top-section">
-                    <img src="assets/img/milea_cards.jpg" alt="MILEA STUDIO" class="banner-img" loading="lazy">
-                    <div class="banner-overlay"></div>
-                    <div class="border"></div>
-                    <div class="icons">
-                        <div class="logo">
-                            <span class="notch-pill">PAPELERÍA</span>
-                        </div>
-                        <div class="social-media">
-                            <button class="notch-btn open-modal-btn" data-project="milea" title="Ver detalles" aria-label="Ver detalles">
-                                <i data-lucide="eye"></i>
-                            </button>
-                            <a href="https://st24030217-maker.github.io/catalogo-milea-/" target="_blank" rel="noopener" class="notch-btn" title="Abrir en vivo" aria-label="Abrir enlace">
-                                <i data-lucide="external-link"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="bottom-section">
-                    <span class="title">MILEA STUDIO</span>
-                    <p class="project-desc">Catálogo con buscador: sus clientes eligen y cotizan directo por WhatsApp.</p>
-                    <div class="row row1">
-                        <div class="item">
-                            <span class="big-text">Catálogo</span>
-                            <span class="regular-text">CON BUSCADOR</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Cotiza</span>
-                            <span class="regular-text">POR WHATSAPP</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Cliente</span>
-                            <span class="regular-text">REAL</span>
-                        </div>
-                    </div>
-                    <button class="btn btn-secondary open-modal-btn card-cta-btn" data-project="milea">
-                        Ver proyecto
-                        <i data-lucide="arrow-up-right"></i>
-                    </button>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="section-header proyectos-otros-header">
-            <div class="badge">Más trabajos y demos</div>
-            <h2>Ejemplos de lo que podemos hacer para ti</h2>
-            <p>Otros trabajos y demos para que veas ideas para tu negocio.</p>
-        </div>
-
-        <div class="projects-grid">
-
-            <div class="project-card" data-category="otros">
-                <div class="top-section">
-                    <img src="assets/img/tikeduca_logo_pagina.jpg" alt="TIKEDUCA CONGRESO" class="banner-img" loading="lazy">
-                    <div class="banner-overlay"></div>
-                    <div class="border"></div>
-                    <div class="icons">
-                        <div class="logo">
-                            <span class="notch-pill">EVENTO</span>
-                        </div>
-                        <div class="social-media">
-                            <button class="notch-btn open-modal-btn" data-project="tikeduca" title="Ver detalles" aria-label="Ver detalles">
-                                <i data-lucide="eye"></i>
-                            </button>
-                            <a href="https://tik-educa-oficial.vercel.app/" target="_blank" rel="noopener" class="notch-btn" title="Abrir en vivo" aria-label="Abrir enlace">
-                                <i data-lucide="external-link"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="bottom-section">
-                    <span class="title">TIKEDUCA CONGRESO</span>
-                    <p class="project-desc">Página de un congreso educativo con registro de asistentes.</p>
-                    <div class="row row1">
-                        <div class="item">
-                            <span class="big-text">Registro</span>
-                            <span class="regular-text">ASISTENTES</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Agenda</span>
-                            <span class="regular-text">PONENTES</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">En línea</span>
-                            <span class="regular-text">ESTADO</span>
-                        </div>
-                    </div>
-                    <button class="btn btn-secondary open-modal-btn card-cta-btn" data-project="tikeduca">
-                        Ver proyecto
-                        <i data-lucide="arrow-up-right"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="project-card" data-category="otros">
-                <div class="top-section">
-                    <img src="assets/img/mockup_fidelidad.png" alt="TARJETA DE FIDELIDAD" class="banner-img" loading="lazy">
-                    <div class="banner-overlay"></div>
-                    <div class="border"></div>
-                    <div class="icons">
-                        <div class="logo">
-                            <span class="notch-pill">DEMO</span>
-                        </div>
-                        <div class="social-media">
-                            <button class="notch-btn open-modal-btn" data-project="fidelidad" title="Ver detalles" aria-label="Ver detalles">
-                                <i data-lucide="eye"></i>
-                            </button>
-                            <a href="https://st24030217-maker.github.io/tarjeta-fidelidad-/" target="_blank" rel="noopener" class="notch-btn" title="Abrir en vivo" aria-label="Abrir enlace">
-                                <i data-lucide="external-link"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="bottom-section">
-                    <span class="title">TARJETA DE FIDELIDAD</span>
-                    <p class="project-desc">Ejemplo de tarjeta de sellos digital: tu cliente junta sellos y gana premios.</p>
-                    <div class="row row1">
-                        <div class="item">
-                            <span class="big-text">Sellos</span>
-                            <span class="regular-text">DIGITALES</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Premios</span>
-                            <span class="regular-text">A CLIENTES</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Demo</span>
-                            <span class="regular-text">DE EJEMPLO</span>
-                        </div>
-                    </div>
-                    <button class="btn btn-secondary open-modal-btn card-cta-btn" data-project="fidelidad">
-                        Ver proyecto
-                        <i data-lucide="arrow-up-right"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="project-card" data-category="otros">
-                <div class="top-section">
-                    <img src="assets/img/mockup_maps.png" alt="MAPA DE NEGOCIOS" class="banner-img" loading="lazy">
-                    <div class="banner-overlay"></div>
-                    <div class="border"></div>
-                    <div class="icons">
-                        <div class="logo">
-                            <span class="notch-pill">DEMO</span>
-                        </div>
-                        <div class="social-media">
-                            <button class="notch-btn open-modal-btn" data-project="maps" title="Ver detalles" aria-label="Ver detalles">
-                                <i data-lucide="eye"></i>
-                            </button>
-                            <a href="https://proyecto-maps.vercel.app/" target="_blank" rel="noopener" class="notch-btn" title="Abrir en vivo" aria-label="Abrir enlace">
-                                <i data-lucide="external-link"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="bottom-section">
-                    <span class="title">MAPA DE NEGOCIOS</span>
-                    <p class="project-desc">Ejemplo de mapa interactivo con puntos de interés de La Laguna.</p>
-                    <div class="row row1">
-                        <div class="item">
-                            <span class="big-text">Mapa</span>
-                            <span class="regular-text">INTERACTIVO</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">La Laguna</span>
-                            <span class="regular-text">PUNTOS</span>
-                        </div>
-                        <div class="item">
-                            <span class="big-text">Demo</span>
-                            <span class="regular-text">DE EJEMPLO</span>
-                        </div>
-                    </div>
-                    <button class="btn btn-secondary open-modal-btn card-cta-btn" data-project="maps">
-                        Ver proyecto
-                        <i data-lucide="arrow-up-right"></i>
-                    </button>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- ========== QUIÉNES SOMOS ========== -->
-    <section class="about" id="nosotros">
-        <div class="about-container">
-            <div class="about-text">
-                <div class="badge">Quiénes somos &middot; Comarca Lagunera</div>
-                <h3 style="margin-top: 15px;">Hechos en La Laguna, para negocios de todo México</h3>
-                <p><strong>sss.solutions</strong> es el estudio de Sebastián Salinas. Hacemos páginas web, apps y menús digitales para negocios como el tuyo: taquerías, barberías, consultorios, tiendas y más.</p>
-                <p>En Torreón, Gómez Palacio y Lerdo te visitamos en tu negocio. En el resto de México trabajamos por videollamada y WhatsApp. Cada proyecto se diseña a la medida: nada de plantillas.</p>
-                <div class="hero-actions" style="margin-top: 25px;">
-                    <a href="#contacto" class="btn btn-primary">
-                        Platiquemos de tu negocio
-                        <i data-lucide="arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-
-            <div class="about-highlights">
-                <div class="highlight-box glass-panel">
-                    <h4>En persona</h4>
-                    <p>Torreón, Gómez Palacio y Lerdo</p>
-                    <span>Vamos a tu negocio</span>
-                </div>
-                <div class="highlight-box glass-panel">
-                    <h4>6</h4>
-                    <p>Clientes reales</p>
-                    <span>Proyectos funcionando</span>
-                </div>
-                <div class="highlight-box glass-panel">
-                    <h4>100%</h4>
-                    <p>A la medida</p>
-                    <span>Sin plantillas</span>
-                </div>
-                <div class="highlight-box glass-panel">
-                    <h4>Todo México</h4>
-                    <p>Por videollamada</p>
-                    <span>y WhatsApp</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========== CONTACTO ========== -->
-    <section class="contact" id="contacto">
-        <div class="section-header">
-            <div class="badge">Contacto</div>
-            <h2>Platiquemos de tu negocio</h2>
-            <p>Escríbenos por WhatsApp y te contestamos el mismo día.</p>
-        </div>
-
-        <div class="contact-container">
-            <div class="contact-details">
-                <div class="contact-info-item">
-                    <div class="contact-info-icon">
-                        <i data-lucide="phone"></i>
-                    </div>
-                    <div class="contact-info-text">
-                        <h4>WhatsApp de Sebastián</h4>
-                        <p><a href="https://wa.me/528719164677" target="_blank" rel="noopener" class="text-gradient">871 916 4677</a></p>
-                    </div>
-                </div>
-
-                <div class="contact-info-item">
-                    <div class="contact-info-icon">
-                        <i data-lucide="message-circle"></i>
-                    </div>
-                    <div class="contact-info-text">
-                        <h4>Asistente de ventas</h4>
-                        <p><a href="https://wa.me/528718321968" target="_blank" rel="noopener" class="text-gradient">871 832 1968</a><br>Si te escribimos desde este número, somos nosotros. Ahí te mandamos muestras y propuestas.</p>
-                    </div>
-                </div>
-
-                <div class="contact-info-item">
-                    <div class="contact-info-icon">
-                        <i data-lucide="instagram"></i>
-                    </div>
-                    <div class="contact-info-text">
-                        <h4>Instagram</h4>
-                        <p><a href="https://www.instagram.com/ssss.olutions" target="_blank" rel="noopener" class="text-gradient">@ssss.olutions</a><br>Fotos y videos de los proyectos.</p>
-                    </div>
-                </div>
-
-                <div class="contact-info-item">
-                    <div class="contact-info-icon">
-                        <i data-lucide="mail"></i>
-                    </div>
-                    <div class="contact-info-text">
-                        <h4>Correo</h4>
-                        <p><a href="mailto:sebasserra18@outlook.com" class="text-gradient">sebasserra18@outlook.com</a></p>
-                    </div>
-                </div>
-
-                <div class="contact-info-item">
-                    <div class="contact-info-icon">
-                        <i data-lucide="map-pin"></i>
-                    </div>
-                    <div class="contact-info-text">
-                        <h4>Dónde estamos</h4>
-                        <p><strong>Comarca Lagunera</strong>. En persona en Torreón, Gómez Palacio y Lerdo. Por videollamada en todo México.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Formulario: arma el mensaje y lo abre en WhatsApp -->
-            <form class="contact-form glass-panel" id="contact-form">
-                <div class="form-group">
-                    <label for="name">Tu nombre y tu negocio</label>
-                    <input type="text" id="name" class="form-control" placeholder="Ej: Ana, Taquería La Esquina" required autocomplete="name">
-                </div>
-                <div class="form-group">
-                    <label for="message">¿Qué necesitas?</label>
-                    <textarea id="message" class="form-control" placeholder="Ej: quiero un menú digital con pedidos por WhatsApp" required></textarea>
-                </div>
-
-                <button type="submit" class="btn btn-primary" style="align-self: flex-start;">
-                    Enviar por WhatsApp
-                    <i data-lucide="send"></i>
-                </button>
-            </form>
-        </div>
-    </section>
-
-    <!-- ========== FOOTER ========== -->
-    <footer class="footer">
-        <div class="footer-container">
-            <a href="#hero-body" class="logo brand-logo-wrap">
-                <img src="assets/img/sss_icon_transparent.png" alt="sss.solutions logo" class="brand-logo-img">
-                <span class="brand-name">sss.<span>solutions</span></span>
-            </a>
-            <div class="footer-center">
-                <span class="footer-location"><i data-lucide="map-pin"></i> Páginas web, apps y menús digitales desde la <strong>Comarca Lagunera</strong></span>
-            </div>
-            <span class="footer-copy">&copy; 2026 sss.solutions. Todos los derechos reservados.</span>
-        </div>
-    </footer>
-
-    <!-- ========== MODAL OVERLAY DE PROYECTOS ========== -->
-    <div class="modal-overlay" id="project-modal">
-        <div class="modal-card">
-            <!-- Botón Cerrar -->
-            <button class="modal-close-btn" aria-label="Cerrar modal">
-                <i data-lucide="x"></i>
-            </button>
-
-            <!-- Pestañas del Modal (Tabs) -->
-            <div class="modal-tabs">
-                <button class="modal-tab-btn active" data-tab="details">
-                    <i data-lucide="info"></i>
-                    Detalles
-                </button>
-                <button class="modal-tab-btn" data-tab="preview">
-                    <i data-lucide="monitor"></i>
-                    Vista Previa
-                </button>
-            </div>
-            
-            <!-- Contenido de Detalles -->
-            <div class="modal-tab-content active" id="tab-details">
-                <div class="modal-header-banner">
-                    <img src="" class="banner-bg" alt="Banner del Proyecto">
-                    <div class="modal-logo-wrapper">
-                        <img src="" class="modal-logo-img" alt="Logo del Proyecto">
-                    </div>
-                </div>
-                
-                <div class="modal-body">
-                    <span class="modal-cat">Categoría</span>
-                    <h3 class="modal-title">Título del Proyecto</h3>
-                    <p class="modal-description">Descripción detallada...</p>
-                    
-                    <div class="modal-features">
-                        <h4>Características Principales</h4>
-                        <ul class="modal-features-list">
-                            <!-- Generado por JavaScript -->
-                        </ul>
-                    </div>
-                    
-                    <div class="modal-tech-stack">
-                        <h4>Hecho con</h4>
-                        <div class="project-techs">
-                            <!-- Generado por JavaScript -->
-                        </div>
-                    </div>
-                    
-                    <div class="modal-action-bar">
-                        <a href="" class="btn btn-primary btn-view-project" target="_blank">
-                            Visitar Sitio Web
-                            <i data-lucide="external-link"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Contenido de Vista Previa -->
-            <div class="modal-tab-content" id="tab-preview">
-                <div class="preview-mode-selector">
-                    <button class="preview-toggle-btn active" data-mode="mockup">
-                        <i data-lucide="image"></i> Mockup Visual
-                    </button>
-                    <button class="preview-toggle-btn" data-mode="iframe">
-                        <i data-lucide="globe"></i> Demo Interactiva
-                    </button>
-                </div>
-                <div class="browser-mockup">
-                    <div class="browser-header">
-                        <div class="browser-dots">
-                            <span class="dot red"></span>
-                            <span class="dot yellow"></span>
-                            <span class="dot green"></span>
-                        </div>
-                        <div class="browser-address-bar">
-                            <i data-lucide="lock" class="lock-icon"></i>
-                            <span class="browser-url">https://...</span>
-                        </div>
-                        <button class="browser-refresh-btn" aria-label="Recargar previsualización">
-                            <i data-lucide="rotate-cw"></i>
-                        </button>
-                    </div>
-                    <div class="browser-body">
-                        <!-- Mockup Visual -->
-                        <div class="preview-mockup-wrapper active">
-                            <img src="" class="project-mockup-img" alt="Mockup Visual de la Aplicación">
-                        </div>
-                        
-                        <!-- Web Interactiva (Iframe) -->
-                        <div class="preview-iframe-wrapper">
-                            <!-- Spinner de Carga -->
-                            <div class="preview-loader">
-                                <div class="spinner"></div>
-                                <span>Cargando previsualización en vivo...</span>
-                            </div>
-                            <iframe src="" class="project-iframe" frameborder="0"></iframe>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <dialog class="hoja" id="hoja-demos">
+    <div class="hoja-cuerpo">
+      <p class="hoja-giro">Más trabajos y demos</p>
+      <h3 class="hoja-nombre">Ideas para tu negocio</h3>
+      <ul class="demos">
+        <li><a href="https://tik-educa-oficial.vercel.app/" target="_blank" rel="noopener"><img src="img/tikeduca.webp" alt=""><div><b>TikEduca</b><span>Página de congreso con registro de asistentes</span></div></a></li>
+        <li><a href="https://st24030217-maker.github.io/tarjeta-fidelidad-/" target="_blank" rel="noopener"><img src="img/fidelidad.webp" alt=""><div><b>Tarjeta de fidelidad</b><span>Demo: tu cliente junta sellos y gana premios</span></div></a></li>
+        <li><a href="https://proyecto-maps.vercel.app/" target="_blank" rel="noopener"><img src="img/maps.webp" alt=""><div><b>Mapa de negocios</b><span>Demo: mapa con puntos de La Laguna</span></div></a></li>
+      </ul>
+      <div class="hoja-acciones"><button type="button" class="btn-cerrar" data-cerrar style="flex:1">Cerrar</button></div>
     </div>
+  </dialog>
+</div>
 
-    <!-- ========== TOAST DE NOTIFICACIÓN DE ENVÍO ========== -->
-    <div class="toast-container">
-        <div class="toast success" id="contact-toast">
-            <i data-lucide="check-circle" style="color: var(--color-primary);"></i>
-            <div class="toast-message">Te abrimos WhatsApp con tu mensaje listo. Solo dale enviar.</div>
-        </div>
-    </div>
+<script>
+(() => {
+  const app = document.querySelector(".app");
+  const pistas = document.getElementById("pistas");
+  const pantallas = [...pistas.children];
+  const botones = [...document.querySelectorAll(".barra button")];
 
-    <!-- ========== LOGIC ========== -->
-    <script src="assets/js/main.js"></script>
+  const ir = (i) => pistas.scrollTo({ left: i * pistas.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  document.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => ir(+b.dataset.ir)));
+
+  const marcar = (i) => {
+    app.dataset.pantalla = i;
+    app.dataset.tema = pantallas[i].dataset.tema;
+    pantallas.forEach((p, k) => p.classList.toggle("activa", k === i));
+    botones.forEach((b, k) => {
+      b.setAttribute("aria-current", k === i ? "true" : "false");
+      b.classList.toggle("visto", k < i);
+    });
+  };
+  const obs = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && marcar(pantallas.indexOf(e.target))), { root: pistas, threshold: 0.6 });
+  pantallas.forEach((p) => obs.observe(p));
+
+  document.addEventListener("keydown", (e) => {
+    if (document.querySelector("dialog[open]") || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    const i = +app.dataset.pantalla;
+    if (e.key === "ArrowRight") ir(Math.min(i + 1, pantallas.length - 1));
+    if (e.key === "ArrowLeft") ir(Math.max(i - 1, 0));
+  });
+
+  // Clientes reales
+  const clientes = {
+    barberia: { nombre: "Barbería Vázquez", giro: "Barbería en Lerdo", foto: "img/barberia.webp", url: "https://barberia-vazquez.vercel.app/", desc: "Sus clientes agendan su corte desde el celular y compran tarjetas de regalo en línea." },
+    compadres: { nombre: "Los Compadres", giro: "Taquería", foto: "img/compadres.webp", url: "https://st24030217-maker.github.io/MENU-COMPADRES/", desc: "Menú digital con fotos y video de sus tacos, para pedir rápido desde la mesa." },
+    milea: { nombre: "Milea Studio", giro: "Papelería", foto: "img/milea.webp", url: "https://st24030217-maker.github.io/catalogo-milea-/", desc: "Catálogo con buscador: sus clientes eligen y cotizan directo por WhatsApp." },
+    kbhuates: { nombre: "KB Huates", giro: "Botanas", foto: "img/kbhuates.webp", url: "https://la-dupla-ttak.vercel.app/", desc: "Sus clientes arman su pedido y le llega completo a su WhatsApp." },
+    copa: { nombre: "Copa Zona Laguna", giro: "Torneo", foto: "img/copa.webp", url: "https://st24030217-maker.github.io/3ERA-COPA-ZONA-LAGUNA/", desc: "Registro de competidores en línea, con panel para el organizador." },
+    epad: { nombre: "EPAD", giro: "Educación", foto: "img/epad.webp", url: "https://epad-ofical.vercel.app/", desc: "Página para maestros de todo México que se preparan para la USICAMM, hecha para aparecer en Google.", contener: true },
+  };
+  const hoja = document.getElementById("hoja");
+  document.querySelectorAll("[data-cliente]").forEach((b) => b.addEventListener("click", () => {
+    const c = clientes[b.dataset.cliente];
+    const foto = document.getElementById("hoja-foto");
+    foto.src = c.foto;
+    foto.classList.toggle("contener", !!c.contener);
+    document.getElementById("hoja-giro").textContent = c.giro;
+    document.getElementById("hoja-nombre").textContent = c.nombre;
+    document.getElementById("hoja-desc").textContent = c.desc;
+    document.getElementById("hoja-abrir").href = c.url;
+    hoja.showModal();
+  }));
+  document.getElementById("ver-demos").addEventListener("click", () => document.getElementById("hoja-demos").showModal());
+  document.querySelectorAll("dialog").forEach((d) => {
+    d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-cerrar]")) d.close(); });
+  });
+
+  // Formulario: arma el mensaje y abre el WhatsApp de Sebastián
+  document.getElementById("formulario").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const texto = `Hola Sebastián, soy ${f.nombre.value.trim()}. ${f.mensaje.value.trim()}`;
+    window.open(`https://wa.me/528719164677?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+  });
+})();
+</script>
 </body>
 </html>
